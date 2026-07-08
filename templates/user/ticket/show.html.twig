@@ -1,0 +1,179 @@
+{# templates/user/ticket/show.html.twig #}
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }} - Détail{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Ticket #{{ ticket.id }}</h1>
+        <a href="{{ path('user_ticket_list') }}" class="btn btn-secondary">← Retour à la liste</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Carte principale -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Détails du Ticket</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Statut du ticket -->
+                    <div class="mb-3">
+                        <strong>Statut :</strong>
+                        {% if ticket.statut == 'Approuvée' %}
+                            <span class="badge bg-success">✅ Approuvée</span>
+                        {% elseif ticket.statut == 'Paiement échoué' %}
+                            <span class="badge bg-danger">❌ Paiement échoué</span>
+                        {% elseif ticket.statut == 'Remboursée' %}
+                            <span class="badge bg-info">💰 Remboursée</span>
+                        {% elseif ticket.statut == 'En attente' %}
+                            <span class="badge bg-warning">⏳ En attente</span>
+                        {% elseif ticket.statut == 'Capturée' %}
+                            <span class="badge bg-primary">💳 Capturée</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ ticket.statut }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Statut paiement -->
+                    <div class="mb-3">
+                        <strong>Statut Paiement :</strong>
+                        {% if ticket.statutPaiement == 'Réussi' %}
+                            <span class="badge bg-success">✅ Réussi</span>
+                        {% elseif ticket.statutPaiement == 'Échoué' %}
+                            <span class="badge bg-danger">❌ Échoué</span>
+                        {% elseif ticket.statutPaiement == 'En attente' %}
+                            <span class="badge bg-warning">⏳ En attente</span>
+                        {% elseif ticket.statutPaiement == 'Annulé' %}
+                            <span class="badge bg-secondary">🚫 Annulé</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ ticket.statutPaiement }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Auto-remboursement -->
+                    {% if aRembourser %}
+                        <div class="alert alert-danger">
+                            <strong>⚠️ Remboursement OBLIGATOIRE</strong>
+                            <p class="mb-0">Ce ticket doit être remboursé automatiquement.</p>
+                            <p class="mb-0">
+                                <small>Statut remboursement : 
+                                    {% if ticket.statutRemboursement == 'Réussi' %}
+                                        <span class="badge bg-success">✅ Réussi</span>
+                                    {% elseif ticket.statutRemboursement == 'Échoué' %}
+                                        <span class="badge bg-danger">❌ Échoué</span>
+                                    {% elseif ticket.statutRemboursement == 'En attente' %}
+                                        <span class="badge bg-warning">⏳ En attente</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ ticket.statutRemboursement ?: 'En attente' }}</span>
+                                    {% endif %}
+                                </small>
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Tickets enfants échoués -->
+                    {% if enfantsEchoues is defined and enfantsEchoues|length > 0 %}
+                        <div class="alert alert-warning">
+                            <strong>⚠️ {{ enfantsEchoues|length }} paiement(s) enfant(s) ont échoué</strong>
+                            <ul class="mb-0 mt-2">
+                                {% for enfant in enfantsEchoues %}
+                                    <li>Ticket #{{ enfant.id }} : {{ enfant.motifEchec ?: 'Motif non spécifié' }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <!-- Informations -->
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>ID Commande :</strong> {{ ticket.idCommande ?: 'Non spécifié' }}</p>
+                            <p><strong>Référence :</strong> {{ ticket.referenceCommande ?: 'Non spécifié' }}</p>
+                            <p><strong>Date Commande :</strong> {{ ticket.dateCommande ? ticket.dateCommande|date('d/m/Y H:i') : 'Non spécifiée' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Méthode Paiement :</strong> {{ ticket.methodePaiement ?: 'Non spécifiée' }}</p>
+                            <p><strong>Montant :</strong> {{ ticket.montantCommande ? ticket.montantCommande ~ ' €' : 'Non spécifié' }}</p>
+                            <p><strong>Type Transaction :</strong> {{ ticket.typeTransaction ?: 'Non spécifié' }}</p> 
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    {% if ticket.description %}
+                        <div class="mt-3">
+                            <strong>Description :</strong>
+                            <p class="mt-2 p-2 bg-light rounded">{{ ticket.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Tentatives -->
+                    <div class="mt-3">
+                        <strong>Tentatives :</strong> {{ ticket.nombreTentatives }}
+                        {% if ticket.dateEchec %}
+                            <br><small class="text-muted">Dernier échec : {{ ticket.dateEchec|date('d/m/Y H:i') }}</small>
+                        {% endif %}
+                        {% if ticket.motifEchec %}
+                            <br><small class="text-danger">Motif : {{ ticket.motifEchec }}</small>
+                        {% endif %}
+                    </div>
+
+                    <!-- RIB -->
+                    {% if ticket.rib %}
+                        <div class="mt-3">
+                            <strong>RIB :</strong>
+                            <p class="mt-1"><code>{{ ticket.rib }}</code></p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if ticket.statutPaiement == 'Échoué' and not aRembourser %}
+                        <div class="d-grid gap-2">
+                            <form action="{{ path('ticket_refaire', {id: ticket.id}) }}" method="POST">
+                                <button type="submit" class="btn btn-warning w-100">🔄 Refaire le paiement</button>
+                            </form>
+                            <form action="{{ path('ticket_rembourser', {id: ticket.id}) }}" method="POST">
+                                <button type="submit" class="btn btn-danger w-100">💰 Demander un remboursement</button>
+                            </form>
+                        </div>
+                    {% elseif ticket.statut == 'Approuvée' and ticket.statutPaiement == 'Réussi' %}
+                        <div class="d-grid">
+                            <a href="{{ path('ticket_voir_remboursement', {id: ticket.id}) }}" class="btn btn-info">📋 Voir le remboursement</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">Aucune action disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informations supplémentaires -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Informations</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>ID Transaction :</strong><br>
+                    <code>{{ ticket.idTransaction ?: 'Non spécifié' }}</code></p>
+                    
+                    {% if ticket.ticketParent %}
+                        <p><strong>Ticket Parent :</strong><br>
+                        <a href="{{ path('ticket_show', {id: ticket.ticketParent.id}) }}">#{{ ticket.ticketParent.id }}</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

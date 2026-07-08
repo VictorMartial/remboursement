@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal d'Audit - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .navbar {
+            background: #1e293b; color: white; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar a { color: white; text-decoration: none; margin-right: 20px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h1 { color: #1e293b; margin-bottom: 20px; }
+
+        .filters { display: flex; gap: 10px; margin-bottom: 20px; }
+        .filters select {
+            padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;
+        }
+        .filters button {
+            padding: 8px 16px; background: #1e72e7; color: white; border: none;
+            border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+        thead { background: #1e293b; color: white; }
+        th, td { padding: 10px 14px; text-align: left; font-size: 13px; }
+        tbody tr { border-bottom: 1px solid #eee; }
+        tbody tr:hover { background: #f8f9fa; }
+        .action-tag {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 11px; font-weight: bold; background: #e7f1ff; color: #1e72e7;
+        }
+        .action-tag.rib { background: #d4edda; color: #28a745; }
+        .empty { color: #6c757d; font-size: 14px; padding: 30px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div>
+            <a href="{{ path('admin_global_dashboard') }}">← Dashboard Global</a>
+        </div>
+        <div><strong>🧾 Journal d'Audit</strong></div>
+    </div>
+
+    <div class="container">
+        <h1>🧾 Journal d'Audit Complet</h1>
+
+        <form class="filters" method="get">
+            <select name="action">
+                <option value="">Toutes les actions</option>
+                <option value="TICKET_CREATED" {{ currentAction == 'TICKET_CREATED' ? 'selected' : '' }}>Ticket créé</option>
+                <option value="RIB_UPLOADED" {{ currentAction == 'RIB_UPLOADED' ? 'selected' : '' }}>RIB ajouté</option>
+            </select>
+            <button type="submit">Filtrer</button>
+        </form>
+
+        {% if activities|length == 0 %}
+            <p class="empty">Aucune activité trouvée.</p>
+        {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                <tr>
+                    <td>{{ activity.createdAt|date('d/m/Y H:i:s') }}</td>
+                    <td>{{ activity.user ? activity.user.userIdentifier : 'Système' }}</td>
+                    <td><span class="action-tag {{ activity.action == 'RIB_UPLOADED' ? 'rib' : '' }}">{{ activity.action }}</span></td>
+                    <td>{{ activity.description }}</td>
+                    <td>{{ activity.ipAddress ?: '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</body>
+</html>

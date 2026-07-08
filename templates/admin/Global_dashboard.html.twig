@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Global - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .navbar {
+            background: #1e293b; color: white; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar a { color: white; text-decoration: none; margin-right: 20px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h1 { color: #1e293b; margin-bottom: 20px; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white; border-radius: 8px; padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-left: 4px solid #1e72e7;
+        }
+        .stat-card .value { font-size: 28px; font-weight: bold; color: #1e293b; }
+        .stat-card .label { font-size: 12px; color: #6c757d; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card.money { border-left-color: #28a745; }
+        .stat-card.warning { border-left-color: #ffc107; }
+        .stat-card.info { border-left-color: #17a2b8; }
+
+        .section {
+            background: white; border-radius: 8px; padding: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 20px;
+        }
+        .section h2 { color: #1e293b; margin-bottom: 15px; font-size: 18px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .link-audit { color: #1e72e7; text-decoration: none; font-size: 13px; font-weight: bold; }
+
+        .activity-item {
+            display: flex; gap: 15px; padding: 12px 0; border-bottom: 1px solid #eee;
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-badge {
+            flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .activity-badge.created { background: #e7f1ff; }
+        .activity-badge.rib { background: #d4edda; }
+        .activity-badge.default { background: #f1f3f5; }
+        .activity-content { flex: 1; }
+        .activity-desc { font-size: 14px; color: #333; }
+        .activity-meta { font-size: 12px; color: #6c757d; margin-top: 2px; }
+        .empty { color: #6c757d; font-size: 14px; padding: 20px 0; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div>
+            <strong>⚙️ Administration</strong>
+        </div>
+        <div>
+            <a href="{{ path('admin_audit_log') }}">🧾 Journal d'audit complet</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📊 Dashboard Global</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="value">{{ stats.total_tickets }}</div>
+                <div class="label">Tickets au total</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="value">{{ stats.en_attente_rib }}</div>
+                <div class="label">En attente de RIB</div>
+            </div>
+            <div class="stat-card info">
+                <div class="value">{{ stats.crees }}</div>
+                <div class="label">Tickets complets</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">{{ stats.aev_non_recu }}</div>
+                <div class="label">AEV non reçu</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">{{ stats.paiement_multiple }}</div>
+                <div class="label">Paiement multiple</div>
+            </div>
+            <div class="stat-card money">
+                <div class="value">{{ stats.total_a_rembourser|number_format(2, ',', ' ') }} €</div>
+                <div class="label">Total à rembourser</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>🕒 Activité récente (toutes les 50 dernières actions)</h2>
+                <a href="{{ path('admin_audit_log') }}" class="link-audit">Voir tout le journal →</a>
+            </div>
+
+            {% if activities|length == 0 %}
+                <p class="empty">Aucune activité enregistrée pour le moment.</p>
+            {% else %}
+                {% for activity in activities %}
+                    <div class="activity-item">
+                        <div class="activity-badge {{ activity.action == 'TICKET_CREATED' ? 'created' : (activity.action == 'RIB_UPLOADED' ? 'rib' : 'default') }}">
+                            {% if activity.action == 'TICKET_CREATED' %}📋
+                            {% elseif activity.action == 'RIB_UPLOADED' %}📁
+                            {% else %}⚡{% endif %}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-desc">{{ activity.description }}</div>
+                            <div class="activity-meta">
+                                {{ activity.createdAt|date('d/m/Y H:i') }}
+                                {% if activity.ipAddress %} · IP {{ activity.ipAddress }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

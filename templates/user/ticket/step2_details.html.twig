@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle demande - Étape 2</title>
+    <style>
+        :root{--primary:#2563eb;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 50%,#fdf2f8 100%);color:var(--text)}
+        .shell{max-width:980px;margin:24px auto;padding:20px}
+        .card{background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 36px rgba(15,23,42,.08);padding:28px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+        .badge{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;font-size:.85rem;font-weight:600;background:#dbeafe;color:#1d4ed8}
+        .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 18px}
+        .step{padding:10px 12px;border-radius:999px;text-align:center;font-size:.9rem;font-weight:700;background:#f8fafc;color:var(--muted)}
+        .step.active{background:linear-gradient(135deg,#2563eb,#3b82f6);color:white}
+        .step.done{background:#dcfce7;color:#166534}
+        .info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px 16px;margin-bottom:16px;color:#1d4ed8}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .field{margin-bottom:14px}
+        .field label{display:block;font-weight:600;margin-bottom:6px;color:#334155}
+        .field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;background:white}
+        .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+        .field textarea{min-height:90px;resize:vertical}
+        .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+        .calc{display:none;background:#f8fbff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;margin:10px 0 16px}
+        .calc.visible{display:block}
+        .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+        .btn{display:inline-flex;justify-content:center;align-items:center;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:white;border:none;font-weight:700;cursor:pointer}
+        .btn.secondary{background:linear-gradient(135deg,#475569,#334155)}
+        a{color:inherit;text-decoration:none}
+        @media (max-width:768px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="topbar">
+      <div>
+        <div class="badge">Étape 2/3</div>
+        <h1 style="margin-top:10px">📋 Détails du paiement</h1>
+      </div>
+      <a class="btn secondary" href="{{ path('ticket_new_step1') }}">← Retour</a>
+    </div>
+    <div class="steps"><div class="step done">Type</div><div class="step active">Détails</div><div class="step">RIB</div></div>
+    <div class="info"><strong>Type sélectionné :</strong> {% if type == 'AEV_NON_RECU' %} AEV non reçu — remboursement total {% else %} Paiement multiple — remboursement du surplus {% endif %}</div>
+    <form method="post" action="{{ path('ticket_new_step2') }}">
+      <div class="grid">
+        <div class="field"><label for="date_commande">Date de la commande *</label><input type="date" id="date_commande" name="date_commande" required></div>
+        <div class="field"><label for="id_commande">ID de la commande *</label><input type="text" id="id_commande" name="id_commande" placeholder="Ex: da22b0253848" required></div>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="reference_commande">Référence de la commande *</label><input type="text" id="reference_commande" name="reference_commande" placeholder="Ex: EV-FB69186" required></div>
+        <div class="field"><label for="methode_paiement">Méthode de paiement *</label><select id="methode_paiement" name="methode_paiement" required><option value="">-- Sélectionner --</option><option value="Visa">Visa</option><option value="Mastercard">Mastercard</option><option value="PayPal">PayPal</option><option value="Virement">Virement</option><option value="Carte Bancaire">Carte Bancaire</option></select></div>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="identifiant_compte">Identifiant du compte *</label><input type="text" id="identifiant_compte" name="identifiant_compte" placeholder="Ex: 425125xxxxxx0515" required></div>
+        <div class="field"><label for="montant_commande">Montant total payé (EUR) *</label><input type="number" id="montant_commande" name="montant_commande" step="0.01" min="0.01" placeholder="Ex: 105.00" required></div>
+      </div>
+      {% if type == 'PAIEMENT_MULTIPLE' %}
+      <div class="grid">
+        <div class="field"><label for="quantite">Nombre de fois payé *</label><input type="number" id="quantite" name="quantite" min="1" value="1" required></div>
+        <div class="field"><label for="montant_unitaire">Montant initial dû (EUR)</label><input type="number" id="montant_unitaire" name="montant_unitaire" step="0.01" readonly></div>
+      </div>
+      <div class="calc" id="calcBox"><h4 style="margin-bottom:8px">🧮 Calcul du remboursement</h4><div id="calcTotal"></div><div id="calcFois"></div><div id="calcInitial"></div><div id="calcRemboursement"></div></div>
+      {% else %}
+      <input type="hidden" id="quantite" name="quantite" value="1"><input type="hidden" id="montant_unitaire" name="montant_unitaire" value="">
+      {% endif %}
+      <div class="field"><label for="reference_paiement">Référence du paiement *</label><input type="text" id="reference_paiement" name="reference_paiement" placeholder="Ex: TXN-1234567890" required></div>
+      <div class="field"><label for="statut_commande">Statut du paiement *</label><select id="statut_commande" name="statut_commande" required><option value="">-- Sélectionner --</option><option value="Approuvée">Approuvée</option><option value="Capturée">Capturée</option><option value="En attente">En attente</option><option value="Paiement échoué">Paiement échoué</option><option value="Remboursée">Remboursée</option></select></div>
+      <div class="field"><label for="description">Motif du remboursement</label><textarea id="description" name="description" placeholder="Détails du motif..."></textarea></div>
+      <input type="hidden" id="montant_remboursement" name="montant_remboursement" value="">
+      <div class="btns"><button type="submit" class="btn">Créer le ticket</button><a href="{{ path('ticket_new_step1') }}" class="btn secondary">Retour</a></div>
+    </form>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){const date=document.getElementById('date_commande');if(date)date.value=new Date().toISOString().split('T')[0];const total=document.getElementById('montant_commande');const q=document.getElementById('quantite');const u=document.getElementById('montant_unitaire');const hid=document.getElementById('montant_remboursement');const isMultiple={{ type == 'PAIEMENT_MULTIPLE' ? 'true' : 'false' }};const calc=document.getElementById('calcBox');function calcIt(){const t=parseFloat(total.value)||0;if(isMultiple){const fois=parseInt(q.value)||1;let initial=0,surplus=0;if(t>0&&fois>0){initial=t/fois;surplus=t-initial;}u.value=initial>0?initial.toFixed(2):'';if(calc){calc.classList.add('visible');document.getElementById('calcTotal').innerHTML='<strong>Montant total payé :</strong> '+t.toFixed(2)+' €';document.getElementById('calcFois').innerHTML='<strong>Nombre de fois payé :</strong> '+fois;document.getElementById('calcInitial').innerHTML='<strong>Montant initial dû :</strong> '+initial.toFixed(2)+' €';document.getElementById('calcRemboursement').innerHTML='<strong>Montant à rembourser :</strong> '+surplus.toFixed(2)+' €';}hid.value=surplus.toFixed(2);}else{hid.value=t.toFixed(2);}}total&&total.addEventListener('input',calcIt);isMultiple&&q&&q.addEventListener('input',calcIt);calcIt();});
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-body">
+        <div class="badge badge-blue" style="margin-bottom: 10px;">Profil</div>
+        <h1 class="page-title">Mon profil</h1>
+        <p class="page-subtitle">Vos informations personnelles et votre statut de compte.</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-body">
+        <div class="grid-2">
+            <div>
+                <p><strong>Email :</strong> {{ user.email }}</p>
+                <p><strong>Rôles :</strong> {{ user.roles|join(', ') }}</p>
+            </div>
+            <div>
+                <p><strong>Compte vérifié :</strong> {{ user.isVerified ? 'Oui' : 'Non' }}</p>
+                <p><strong>Inscrit le :</strong> {{ user.createdAt|date('d/m/Y H:i') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

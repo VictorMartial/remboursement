@@ -1,0 +1,41 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div style="display:flex; justify-content:center; align-items:center; min-height: 70vh;">
+    <div class="card" style="width:100%; max-width:460px;">
+        <div class="card-header">
+            <h1 class="page-title" style="font-size: 1.35rem;">🔐 Connexion</h1>
+            <p class="page-subtitle">Accédez à votre espace de remboursement.</p>
+        </div>
+        <div class="card-body">
+            {% if error %}
+                <div class="badge badge-amber" style="margin-bottom: 16px; display:block; width: fit-content;">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}">
+                <div class="field">
+                    <label for="username">Email</label>
+                    <input type="email" id="username" name="_username" value="{{ last_username }}" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="_password" required>
+                </div>
+                <div class="field" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="remember_me" name="_remember_me">
+                    <label for="remember_me" style="margin:0; font-weight:500;">Se souvenir de moi</label>
+                </div>
+                <button type="submit" class="btn" style="width:100%; margin-top: 8px;">Connexion</button>
+            </form>
+            <div style="margin-top: 16px; color: var(--muted); text-align:center;">
+                Pas encore inscrit ? <a href="{{ path('app_register') }}" style="color: var(--primary); font-weight:600;">S’inscrire</a>
+            </div>
+            <div style="margin-top: 8px; text-align:center;">
+                <a href="{{ path('home') }}" style="color: var(--primary); font-weight:600;">Retour à l’accueil</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

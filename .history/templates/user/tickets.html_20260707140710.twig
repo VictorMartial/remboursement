@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes tickets{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Mes tickets</h2>
+
+        <a href="{{ path('ticket_new_step1') }}" class="btn btn-primary">
+            Nouveau ticket
+        </a>
+    </div>
+
+    {% if tickets is empty %}
+        <div class="alert alert-info">
+            Vous n'avez encore effectué aucune demande de remboursement.
+        </div>
+    {% else %}
+
+    <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Référence commande</th>
+                    <th>Transaction</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Date commande</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for ticket in tickets %}
+
+                <tr>
+
+                    <td>{{ ticket.id }}</td>
+
+                    <td>{{ ticket.referenceCommande ?: '-' }}</td>
+
+                    <td>{{ ticket.referencePaiement ?: '-' }}</td>
+
+                    <td>{{ ticket.montantARembourser ?: ticket.montantCommande }} Ar</td>
+
+                    <td>
+
+                        {% if ticket.statut == 'Validé' %}
+                            <span class="badge bg-success">✔ Reçu / Validé</span>
+
+                        {% elseif ticket.statut == 'Refusé' %}
+                            <span class="badge bg-danger">✘ Refusé</span>
+
+                        {% elseif ticket.statut == 'En attente réponse banque' %}
+                            <span class="badge bg-info text-dark">🏦 En attente banque</span>
+
+                        {% elseif ticket.statut == 'En attente RIB' %}
+                            <span class="badge bg-primary">📎 En attente RIB</span>
+
+                        {% elseif ticket.statut == 'En attente confirmation' %}
+                            <span class="badge bg-warning text-dark">⏳ En attente confirmation</span>
+
+                        {% elseif ticket.statut == 'Créée' %}
+                            <span class="badge bg-secondary">{{ ticket.statut }}</span>
+
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                {{ ticket.statut }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if ticket.dateCommande %}
+                            {{ ticket.dateCommande|date('d/m/Y') }}
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td style="white-space: nowrap;">
+
+                        {% if ticket.statut == 'En attente RIB' %}
+                            <a href="{{ path('ticket_rib_upload', {id: ticket.id}) }}"
+                               title="Envoyer le RIB"
+                               style="padding: 6px 12px; border-radius: 999px; display:inline-flex; align-items:center; gap:4px; background: #0ac71d; color: #fff; text-decoration:none; font-size: 0.85rem; margin-right: 6px;">
+                                📎 Envoyer le RIB
+                            </a>
+                        {% elseif ticket.statut == 'En attente confirmation' %}
+                            <a href="{{ path('ticket_awaiting_confirmation', {id: ticket.id}) }}"
+                               title="Voir l'état de la demande"
+                               style="padding: 6px 12px; border-radius: 999px; display:inline-flex; align-items:center; gap:4px; background: #ffc107; color: #333; text-decoration:none; font-size: 0.85rem; margin-right: 6px;">
+                                ⏳ Suivre
+                            </a>
+                        {% endif %}
+
+                        <form method="post" action="{{ path('user_ticket_delete', {id: ticket.id}) }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ce ticket ?');" style="display:inline; margin:0;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket_' ~ ticket.id) }}">
+                            <button type="submit" title="Supprimer" aria-label="Supprimer" style="padding: 6px 10px; border-radius: 999px; display:inline-flex; align-items:center; justify-content:center; background: #dc2626; color: #fff; border: 1px solid #dc2626; cursor: pointer;">
+                                <span style="font-size: 1rem;">🗑</span>
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

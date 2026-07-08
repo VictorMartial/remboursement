@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Banque - Remboursements{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>🏦 Dashboard Banque</h1>
+    <p class="text-muted">Gestion des demandes de remboursement</p>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Demandes de remboursement en attente</h5>
+        </div>
+        <div class="card-body">
+            {% if tickets|length > 0 %}
+                <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ticket #</th>
+                                <th>Client</th>
+                                <th>Montant</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                                <tr>
+                                    <td><strong>#{{ ticket.id }}</strong></td>
+                                    <td>{{ ticket.user.email }}</td>
+                                    <td><span class="badge bg-primary">{{ ticket.montantARembourser }} €</span></td>
+                                    <td>
+                                        {% if ticket.typeRemboursement == 'AEV_NON_RECU' %}
+                                            <span class="badge bg-warning">AEV non reçu</span>
+                                        {% else %}
+                                            <span class="badge bg-info">Paiement multiple</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ticket.dateCommande ? ticket.dateCommande|date('d/m/Y') : 'N/A' }}</td>
+                                    <td>
+                                        <a href="{{ path('bank_confirm_refund', {id: ticket.id}) }}" class="btn btn-sm btn-success">
+                                            ✅ Confirmer
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <h4>📭 Aucune demande en attente</h4>
+                    <p>Toutes les demandes de remboursement ont été traitées.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

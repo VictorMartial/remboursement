@@ -1,0 +1,44 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+<div style="display:flex; justify-content:center; align-items:center; min-height: 70vh;">
+    <div class="card" style="width:100%; max-width:480px;">
+        <div class="card-header">
+            <h1 class="page-title" style="font-size: 1.35rem;">📝 Inscription</h1>
+            <p class="page-subtitle">Créez votre compte pour déposer une demande.</p>
+        </div>
+        <div class="card-body">
+            {{ form_start(registrationForm) }}
+                <div class="field">
+                    {{ form_label(registrationForm.email) }}
+                    {{ form_widget(registrationForm.email) }}
+                    {% if registrationForm.email.vars.errors|length > 0 %}
+                        <div style="color:#dc2626; font-size:0.9rem; margin-top:6px;">
+                            {% for error in registrationForm.email.vars.errors %}{{ error.message }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="field">
+                    {{ form_label(registrationForm.plainPassword) }}
+                    {{ form_widget(registrationForm.plainPassword) }}
+                    {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                        <div style="color:#dc2626; font-size:0.9rem; margin-top:6px;">
+                            {% for error in registrationForm.plainPassword.vars.errors %}{{ error.message }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="field" style="display:flex; align-items:flex-start; gap:8px;">
+                    {{ form_widget(registrationForm.agreeTerms) }}
+                    {{ form_label(registrationForm.agreeTerms, null, {'label_attr': {'style': 'margin: 0; font-weight: 500;'}}) }}
+                </div>
+                <button type="submit" class="btn" style="width:100%; margin-top: 8px;">S’inscrire</button>
+            {{ form_end(registrationForm) }}
+            <div style="margin-top: 16px; text-align:center; color: var(--muted);">
+                Déjà inscrit ? <a href="{{ path('app_login') }}" style="color: var(--primary); font-weight:600;">Se connecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

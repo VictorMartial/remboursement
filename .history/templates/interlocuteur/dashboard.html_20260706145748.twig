@@ -1,0 +1,218 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord — Interlocuteur{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .alert {
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+    .alert-success { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .alert-danger { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+    .alert-error { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-danger { background: linear-gradient(135deg, #be123c, #f43f5e); }
+    .btn-outline {
+        background: white;
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions-row form { margin: 0; }
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        width: 100%;
+        max-width: 440px;
+        padding: 24px;
+    }
+    .modal-box h3 { margin: 0 0 16px; font-size: 1.15rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    .section-gap { margin-top: 32px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="page-title">Tickets en attente de confirmation</h1>
+        <p class="page-subtitle">Confirmez les demandes avant l'envoi du RIB par l'utilisateur.</p>
+    </div>
+    <div class="card-body">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Utilisateur</th>
+                        <th>Description</th>
+                        <th>Date création</th>
+                        <th>Montant à rembourser</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td>{{ ticket.id }}</td>
+                        <td>
+                            {% if ticket.typeRemboursement == 'AEV_NON_RECU' %}
+                                <span class="badge badge-amber">AEV non reçu</span>
+                            {% else %}
+                                <span class="badge badge-blue">Paiement multiple</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.user.userIdentifier }}</td>
+                        <td>{{ ticket.description|default('—')|u.truncate(60, '…') }}</td>
+                        <td>{{ ticket.dateCommande ? ticket.dateCommande|date('d/m/Y') : '—' }}</td>
+                        <td>{{ ticket.montantARembourser }} €</td>
+                        <td>
+                            <form method="post"
+                                  action="{{ path('ticket_confirm', {id: ticket.id}) }}"
+                                  onsubmit="return confirm('Confirmer le ticket #{{ ticket.id }} pour {{ ticket.user.userIdentifier }} ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('confirm_ticket_' ~ ticket.id) }}">
+                                <button type="submit" class="btn btn-success btn-sm">✔ Confirmer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; color: var(--muted);">Aucun ticket en attente de confirmation.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card section-gap">
+    <div class="card-header">
+        <h1 class="page-title">Tickets en attente de réponse banque</h1>
+        <p class="page-subtitle">Le RIB, le montant et la référence de paiement ont été transmis à la banque.</p>
+    </div>
+    <div class="card-body">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Utilisateur</th>
+                        <th>Référence paiement</th>
+                        <th>Montant à rembourser</th>
+                        <th>Email envoyé le</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in ticketsEnAttenteBanque %}
+                    <tr>
+                        <td>{{ ticket.id }}</td>
+                        <td>
+                            {% if ticket.typeRemboursement == 'AEV_NON_RECU' %}
+                                <span class="badge badge-amber">AEV non reçu</span>
+                            {% else %}
+                                <span class="badge badge-blue">Paiement multiple</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.user.userIdentifier }}</td>
+                        <td>{{ ticket.referencePaiement|default('—') }}</td>
+                        <td>{{ ticket.montantARembourser }} €</td>
+                        <td>
+                            {% if ticket.emailBanqueEnvoyeAt %}
+                                {{ ticket.emailBanqueEnvoyeAt|date('d/m/Y H:i') }}
+                            {% else %}
+                                <span class="badge badge-rose">Non envoyé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="actions-row">
+                                <form method="post"
+                                      action="{{ path('ticket_valider', {id: ticket.id}) }}"
+                                      onsubmit="return confirm('Confirmer la validation du ticket #{{ ticket.id }} ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('valider_ticket_' ~ ticket.id) }}">
+                                    <button type="submit" class="btn btn-success btn-sm">✔ Valider</button>
+                                </form>
+
+                                <button type="button" class="btn btn-danger btn-sm" onclick="openModal('refuserModal{{ ticket.id }}')">
+                                    ✘ Refuser
+                                </button>
+
+                                <form method="post" action="{{ path('ticket_resend_banque_email', {id: ticket.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('resend_banque_' ~ ticket.id) }}">
+                                    <button type="submit" class="btn btn-outline btn-sm">↻ Renvoyer email banque</button>
+                                </form>
+                            </div>
+
+                            <div class="modal-overlay" id="refuserModal{{ ticket.id }}">
+                                <div class="modal-box">
+                                    <form method="post" action="{{ path('ticket_refuser', {id: ticket.id}) }}">
+                                        <h3>Refuser le ticket #{{ ticket.id }}</h3>
+                                        <input type="hidden" name="_token" value="{{ csrf_token('refuser_ticket_' ~ ticket.id) }}">
+                                        <div class="field">
+                                            <label for="motif_refus_{{ ticket.id }}">Motif du refus (optionnel)</label>
+                                            <textarea id="motif_refus_{{ ticket.id }}" name="motif_refus" rows="3"></textarea>
+                                        </div>
+                                        <div class="modal-actions">
+                                            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('refuserModal{{ ticket.id }}')">Annuler</button>
+                                            <button type="submit" class="btn btn-danger btn-sm">Confirmer le refus</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; color: var(--muted);">Aucun ticket en attente de réponse banque.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+    document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) {
+                overlay.classList.remove('open');
+            }
+        });
+    });
+</script>
+{% endblock %}

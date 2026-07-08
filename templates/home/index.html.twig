@@ -1,0 +1,41 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-body" style="padding: 32px;">
+        <div class="badge badge-blue" style="margin-bottom: 16px;">Système convivial de remboursement</div>
+        <h1 class="page-title">Bienvenue dans votre espace remboursement</h1>
+        <p class="page-subtitle" style="font-size: 1.05rem; max-width: 760px;">Suivez vos demandes, préparez votre RIB et consultez l’historique du remboursement en toute simplicité.</p>
+        <div class="nav-links" style="margin-top: 20px; justify-content: flex-start;">
+            <a class="btn" href="{{ path('app_login') }}">Se connecter</a>
+            <a class="btn btn-secondary" href="{{ path('admin') }}">Voir le tableau de bord</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-3" style="margin-top: 20px;">
+    <div class="card">
+        <div class="card-body">
+            <div class="badge badge-blue">Étape 1</div>
+            <h3 style="margin: 12px 0 8px;">Choisir un motif</h3>
+            <p class="page-subtitle">Sélectionnez rapidement AEV non reçu ou paiement multiple.</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="badge badge-green">Étape 2</div>
+            <h3 style="margin: 12px 0 8px;">Compléter les détails</h3>
+            <p class="page-subtitle">Ajoutez la commande, le paiement et le montant à rembourser.</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="badge badge-amber">Étape 3</div>
+            <h3 style="margin: 12px 0 8px;">Uploader le RIB</h3>
+            <p class="page-subtitle">Finalisez votre demande avec un document clair et sécurisé.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

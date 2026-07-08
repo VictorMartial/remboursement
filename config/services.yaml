@@ -1,0 +1,28 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+parameters:
+    bank_email: '%env(BANK_EMAIL)%'
+    app_email_from: '%env(APP_EMAIL_FROM)%'
+    app_email_reply_to: '%env(APP_EMAIL_REPLY_TO)%'
+    interlocuteur_email: '%env(INTERLOCUTEUR_EMAIL)%'
+    imap_host: '%env(IMAP_HOST)%'
+    imap_port: '%env(int:IMAP_PORT)%'
+    imap_encryption: '%env(IMAP_ENCRYPTION)%'
+    imap_username: '%env(IMAP_USERNAME)%'
+    imap_password: '%env(IMAP_PASSWORD)%'
+    uploads_directory: '%kernel.project_dir%/public/uploads/rib'
+    
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # Pas de configuration explicite - on utilise autowiring et ParameterBag

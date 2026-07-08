@@ -1,0 +1,53 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Mon espace{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-body">
+        <div class="badge badge-blue" style="margin-bottom: 10px;">Espace utilisateur</div>
+        <h1 class="page-title">Bonjour, {{ user.email }}</h1>
+        <p class="page-subtitle">Voici un aperçu rapide de votre activité et des actions disponibles.</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-body">
+        <h3 style="margin-top: 0;">Informations personnelles</h3>
+        <div class="grid-2">
+            <div>
+                <p><strong>Email :</strong> {{ user.email }}</p>
+                <p><strong>Inscrit le :</strong> {{ user.createdAt|date('d/m/Y H:i') }}</p>
+            </div>
+            <div></div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-3" style="margin-top: 20px;">
+    <div class="card">
+        <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
+            <div class="badge badge-blue">📋</div>
+            <h3 style="margin: 12px 0 8px;">Créer un ticket</h3>
+            <p class="page-subtitle">Déposez une nouvelle demande de remboursement.</p>
+            <a href="{{ path('ticket_new_step1') }}" class="btn" style="margin-top:auto; width:100%;">Nouvelle demande</a>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
+            <div class="badge badge-green">📝</div>
+            <h3 style="margin: 12px 0 8px;">Mes tickets</h3>
+            <p class="page-subtitle">Consultez vos demandes et leurs statuts.</p>
+            <a href="{{ path('user_tickets') }}" class="btn btn-secondary" style="margin-top:auto; width:100%;">Mes tickets</a>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
+            <div class="badge badge-amber">💰</div>
+            <h3 style="margin: 12px 0 8px;">Historique</h3>
+            <p class="page-subtitle">Suivez vos remboursements passés.</p>
+            <a href="#" class="btn btn-secondary" style="margin-top:auto; width:100%;">Voir l’historique</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

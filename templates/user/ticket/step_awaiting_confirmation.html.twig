@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }} — En attente de confirmation{% endblock %}
+
+{% block body %}
+<div class="container mt-4" style="max-width: 700px;">
+
+    <div class="card">
+        <div class="card-body text-center py-5">
+
+            <div style="font-size: 3rem; margin-bottom: 20px;">⏳</div>
+
+            <h2>Demande en attente de confirmation</h2>
+
+            <p class="text-muted mt-3">
+                Votre demande de remboursement <strong>#{{ ticket.id }}</strong> a bien été enregistrée.
+            </p>
+
+            <p class="text-muted">
+                Un interlocuteur doit d'abord confirmer votre demande avant que vous puissiez
+                envoyer votre RIB. Vous serez automatiquement redirigé vers l'étape suivante
+                dès que la confirmation aura été effectuée.
+            </p>
+
+            <div class="alert alert-warning mt-4" style="display: inline-block; text-align: left;">
+                <strong>Type de remboursement :</strong>
+                {{ ticket.typeRemboursement == 'AEV_NON_RECU' ? 'AEV non reçu' : 'Paiement multiple' }}<br>
+                <strong>Montant à rembourser :</strong> {{ ticket.montantARembourser }} Ar<br>
+                <strong>Statut actuel :</strong> {{ ticket.statut }}
+            </div>
+
+            <div class="mt-4">
+                <a href="{{ path('ticket_awaiting_confirmation', {id: ticket.id}) }}" class="btn btn-primary">
+                    🔄 Actualiser
+                </a>
+                <a href="{{ path('user_dashboard') }}" class="btn btn-secondary">
+                    Retour au tableau de bord
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

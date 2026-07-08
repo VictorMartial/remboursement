@@ -1,0 +1,9 @@
+{
+    "workbench.colorCustomizations": {},
+    "folder-color.pathColors": [
+        {
+            "filePath": "remboursement\\src\\Controller\\Admin\\AdminGlobalDashboardController.php",
+            "color": "foldercolorizer.color_00d7d7"
+        }
+    ]
+}
